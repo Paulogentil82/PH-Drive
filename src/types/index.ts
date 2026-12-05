@@ -127,6 +127,7 @@ export type NavigationTab =
   | 'expenses'
   | 'documents'
   | 'reports'
+  | 'diagnostics'
   | 'alerts'
   | 'tires'
   | 'profile'

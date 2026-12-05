@@ -13,7 +13,8 @@ import {
   LogOut, 
   User as UserIcon,
   ShieldCheck,
-  Disc
+  Disc,
+  Activity
 } from 'lucide-react';
 import { NavigationTab } from '../types';
 import { useAuth } from '../features/auth/AuthContext';
@@ -37,6 +38,7 @@ export function Sidebar({ currentTab, onSelectTab, criticalAlertCount }: Sidebar
     { id: 'expenses', label: 'Despesas', icon: CreditCard },
     { id: 'documents', label: 'Documentos', icon: FileText },
     { id: 'reports', label: 'Relatórios', icon: BarChart3 },
+    { id: 'diagnostics', label: 'Diagnóstico do Sistema', icon: Activity },
     { id: 'tires', label: 'Pneus', icon: Disc },
     { id: 'alerts', label: 'Alertas', icon: ShieldCheck, badge: criticalAlertCount > 0 ? criticalAlertCount.toString() : undefined },
     { id: 'settings', label: 'Configurações', icon: Settings },

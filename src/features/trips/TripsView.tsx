@@ -24,7 +24,7 @@ import { EndTripModal } from './EndTripModal';
 import { TripDetailModal } from './TripDetailModal';
 import { calculateTripMetrics } from './tripValidation';
 
-export function TripsView() {
+export function TripsView({ focusTripId, onFocusHandled }: { focusTripId?: string | null; onFocusHandled?: () => void } = {}) {
   const { user } = useAuth();
   const [trips, setTrips] = useState<Trip[]>([]);
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
@@ -76,6 +76,23 @@ export function TripsView() {
   useEffect(() => {
     fetchData();
   }, [user]);
+
+  useEffect(() => {
+    if (!loading && focusTripId) {
+      const trip = trips.find(item => item.id === focusTripId);
+      if (trip) { setFilterVehicleId('ALL'); setFilterStatus('ALL'); setDetailModalTrip(trip); onFocusHandled?.(); }
+      else if (user) {
+        let cancelled = false;
+        void Promise.resolve(supabase.from('trips').select('*, vehicle:vehicles(*)').eq('id', focusTripId).eq('user_id', user.id).single())
+          .then(({ data, error }) => {
+            if (cancelled) return;
+            if (!error && data?.user_id === user.id) { setDetailModalTrip(data as Trip); onFocusHandled?.(); }
+            else setError('Não foi possível abrir a viagem selecionada.');
+          }).catch(() => { if (!cancelled) setError('Não foi possível abrir a viagem selecionada.'); });
+        return () => { cancelled = true; };
+      }
+    }
+  }, [loading, trips, focusTripId]);
 
   const handleStartTrip = async (vehicleId: string, startOdometer: number, originLabel?: string, notes?: string) => {
     if (!user) return;

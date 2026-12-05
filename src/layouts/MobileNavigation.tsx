@@ -12,7 +12,7 @@ import {
   X, 
   LogOut,
   User as UserIcon,
-  Disc
+  Disc, Activity
 } from 'lucide-react';
 import { NavigationTab } from '../types';
 import { useAuth } from '../features/auth/AuthContext';
@@ -35,6 +35,7 @@ export function MobileNavigation({ currentTab, onSelectTab }: MobileNavigationPr
     { id: 'maintenance', label: 'Manutenções', icon: Wrench, badge: 'Em breve' },
     { id: 'tires', label: 'Pneus', icon: Disc },
     { id: 'reports', label: 'Relatórios', icon: BarChart3, badge: 'Em breve' },
+    { id: 'diagnostics', label: 'Diagnóstico do Sistema', icon: Activity },
     { id: 'settings', label: 'Configurações', icon: Settings },
   ];
 

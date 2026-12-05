@@ -5,15 +5,17 @@ import App from './App';
 import { Vehicle } from './types';
 
 const mocks = vi.hoisted(() => ({
-  user: { id: 'user-a' },
+  user: { id: 'user-a' } as { id: string } | null,
+  authenticated: true,
   query: vi.fn(),
   from: vi.fn(),
+  diagnosticMounts: 0,
   modules: { fuel: vi.fn(), maintenance: vi.fn(), expenses: vi.fn(), documents: vi.fn(), tires: vi.fn(), reports: vi.fn() },
 }));
 vi.mock('./lib/supabase', () => ({ supabase: { from: mocks.from } }));
 vi.mock('./features/auth/AuthContext', () => ({
   AuthProvider: ({ children }: any) => children,
-  useAuth: () => ({ user: mocks.user, session: {}, loading: false, isConfigured: true }),
+  useAuth: () => ({ user: mocks.user, session: mocks.authenticated ? {} : null, loading: false, isConfigured: true }),
 }));
 vi.mock('./features/profile/PreferencesContext', () => ({
   PreferencesProvider: ({ children }: any) => children,
@@ -21,12 +23,16 @@ vi.mock('./features/profile/PreferencesContext', () => ({
 }));
 vi.mock('./features/alerts/alertsService', () => ({ alertsService: { getAlerts: vi.fn().mockResolvedValue([]) } }));
 vi.mock('./layouts/AppLayout', () => ({ AppLayout: ({ children, onSelectTab }: any) => <>
-  <nav>{['dashboard', 'vehicles', 'fuel', 'maintenance', 'expenses', 'documents', 'tires', 'reports'].map(tab =>
+  <nav>{['dashboard', 'vehicles', 'fuel', 'maintenance', 'expenses', 'documents', 'tires', 'reports', 'diagnostics', 'trips'].map(tab =>
     <button key={tab} onClick={() => onSelectTab(tab)}>{tab}</button>)}</nav>{children}
 </> }));
 vi.mock('./features/dashboard/DashboardView', () => ({ DashboardView: () => <div>dashboard content</div> }));
 vi.mock('./features/vehicles/VehicleList', () => ({ VehicleList: () => <div>vehicle management</div> }));
 vi.mock('./features/trips/TripsView', () => ({ TripsView: () => null }));
+vi.mock('./features/systemDiagnostics/SystemDiagnosticsView', () => ({ SystemDiagnosticsView: ({ onViewTrip }: any) => {
+  React.useEffect(() => { mocks.diagnosticMounts++; }, []);
+  return <button onClick={() => onViewTrip('trip-a')}>Abrir viagem de teste</button>;
+} }));
 vi.mock('./features/map/MapView', () => ({ MapView: () => null }));
 vi.mock('./features/profile/ProfileView', () => ({ ProfileView: () => null }));
 vi.mock('./features/alerts/AlertsModule', () => ({ AlertsModule: () => null }));
@@ -66,6 +72,8 @@ describe('Vehicle selection in the six existing modules', () => {
     (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
     vi.clearAllMocks();
     mocks.user = { id: 'user-a' };
+    mocks.authenticated = true;
+    mocks.diagnosticMounts = 0;
     mocks.query.mockResolvedValue({ data: [titan, verona], error: null });
     mocks.from.mockReturnValue({ select: () => ({ eq: mocks.query }) });
     container = document.createElement('div'); document.body.appendChild(container); root = createRoot(container);
@@ -79,6 +87,29 @@ describe('Vehicle selection in the six existing modules', () => {
     await act(async () => button!.click());
   }
   const output = () => container.querySelector('output');
+
+  it('mantém o diagnóstico montado ao abrir viagem e retornar', async () => {
+    await mount();
+    await click('diagnostics');
+    expect(mocks.diagnosticMounts).toBe(1);
+    await click('Abrir viagem de teste');
+    await click('diagnostics');
+    expect(mocks.diagnosticMounts).toBe(1);
+  });
+  it('desmonta o diagnóstico no logout e cria contexto novo para outro usuário', async () => {
+    await mount();
+    await click('diagnostics');
+    expect(mocks.diagnosticMounts).toBe(1);
+    mocks.user = null;
+    mocks.authenticated = false;
+    await act(async () => root.render(<App />));
+    expect(container.querySelector('button')?.textContent).not.toBe('Abrir viagem de teste');
+    mocks.user = { id: 'user-b' };
+    mocks.authenticated = true;
+    await act(async () => root.render(<App />));
+    await click('diagnostics');
+    expect(mocks.diagnosticMounts).toBe(2);
+  });
 
   it('zero vehicles shows the empty state and navigates to vehicle management', async () => {
     mocks.query.mockResolvedValue({ data: [], error: null });

@@ -1,0 +1,36 @@
+/* The shared components currently use the dark palette directly. Scope the
+   light palette to this module so existing screens keep their current styles. */
+.light .system-diagnostics {
+  color: #0f172a;
+  background-color: #f8fafc;
+  border-radius: 1rem;
+  padding: 1rem;
+}
+.light .system-diagnostics .bg-slate-900,
+.light .system-diagnostics .bg-slate-900\/60 {
+  background-color: #fff;
+}
+.light .system-diagnostics .bg-slate-800 {
+  background-color: #f1f5f9;
+}
+.light .system-diagnostics .text-white,
+.light .system-diagnostics .text-slate-200,
+.light .system-diagnostics .text-slate-300 {
+  color: #0f172a;
+}
+.light .system-diagnostics .text-slate-400,
+.light .system-diagnostics .text-slate-500 {
+  color: #475569;
+}
+.light .system-diagnostics .border-slate-800,
+.light .system-diagnostics .border-slate-700 {
+  border-color: #cbd5e1;
+}
+.light .system-diagnostics .text-blue-400 { color: #1d4ed8; }
+.light .system-diagnostics .text-red-400,
+.light .system-diagnostics .text-red-300 { color: #b91c1c; }
+.light .system-diagnostics .text-amber-400,
+.light .system-diagnostics .text-amber-200 { color: #92400e; }
+.light .system-diagnostics .text-emerald-400 { color: #047857; }
+.light .system-diagnostics .bg-amber-950\/30 { background-color: #fffbeb; }
+.light .system-diagnostics button.bg-blue-600 { color: #fff; }

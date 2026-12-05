@@ -26,6 +26,8 @@ import { TripsView } from './features/trips/TripsView';
 import { MapView } from './features/map/MapView';
 import { ProfileView } from './features/profile/ProfileView';
 import { VehicleSelector } from './features/vehicles/VehicleSelector';
+import { SystemDiagnosticsView } from './features/systemDiagnostics/SystemDiagnosticsView';
+import type { DiagnosticFilters } from './features/systemDiagnostics/diagnosticService';
 import { Car } from 'lucide-react';
 import { NavigationTab } from './types';
 import { EmptyState, ErrorState, LoadingState } from './components/common/CommonComponents';
@@ -34,6 +36,9 @@ function MainAppContent() {
   const { session, loading, isConfigured, user } = useAuth();
   const { preferences } = usePreferences();
   const [currentTab, setCurrentTab] = useState<NavigationTab>('dashboard');
+  const [diagnosticTripId, setDiagnosticTripId] = useState<string | null>(null);
+  const [diagnosticContext, setDiagnosticContext] = useState<{ userId: string; filters: DiagnosticFilters; allHistoryRequested: boolean } | null>(null);
+  const [diagnosticOwner, setDiagnosticOwner] = useState<string | null>(null);
   const [vehicleLoad, setVehicleLoad] = useState<{
     userId: string | null; vehicles: Vehicle[]; loading: boolean; error: boolean;
   }>({ userId: null, vehicles: [], loading: true, error: false });
@@ -42,6 +47,11 @@ function MainAppContent() {
     tab: NavigationTab; userId: string; vehicleId: string;
   } | null>(null);
   const userId = user?.id;
+  useEffect(() => {
+    setDiagnosticContext(null);
+    setDiagnosticOwner(null);
+    setDiagnosticTripId(null);
+  }, [userId, Boolean(session)]);
   const vehicles = vehicleLoad.userId === userId ? vehicleLoad.vehicles : [];
   const [rawAlerts, setRawAlerts] = useState<Alert[]>([]);
   const [showSetupModal, setShowSetupModal] = useState(false);
@@ -84,7 +94,9 @@ function MainAppContent() {
   };
 
   const navigate = (tab: NavigationTab) => {
+    if (tab === 'diagnostics' && userId) setDiagnosticOwner(userId);
     if (tab !== currentTab) {
+      setDiagnosticTripId(null);
       setModuleSelection(null);
       // Reload once after managing vehicles, so additions/edits/deletions are reflected.
       if (currentTab === 'vehicles') refreshVehicles();
@@ -155,7 +167,9 @@ function MainAppContent() {
       case 'map':
         return <MapView />;
       case 'trips':
-        return <TripsView />;
+        return <TripsView focusTripId={diagnosticTripId} onFocusHandled={() => setDiagnosticTripId(null)} />;
+      case 'diagnostics':
+        return null;
       case 'fuel':
         return renderVehicleModule('Abastecimentos', vehicle => <FuelModule vehicleId={vehicle.id} />);
       case 'maintenance':
@@ -178,6 +192,12 @@ function MainAppContent() {
   return (
     <AppLayout currentTab={currentTab} onSelectTab={navigate} criticalAlertCount={criticalAlertCount}>
       {renderContent()}
+      {session && userId && diagnosticOwner === userId && <div hidden={currentTab !== 'diagnostics'}>
+        <SystemDiagnosticsView key={userId}
+          initialContext={diagnosticContext && diagnosticContext.userId === userId ? diagnosticContext : undefined}
+          onContextChange={(filters, allHistoryRequested) => setDiagnosticContext({ userId, filters, allHistoryRequested })}
+          onViewTrip={tripId => { setDiagnosticTripId(tripId); setCurrentTab('trips'); }} />
+      </div>}
     </AppLayout>
   );
 }
