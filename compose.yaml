@@ -1,0 +1,10 @@
+services:
+  web:
+    build:
+      context: .
+    container_name: ph-drive-web
+    restart: unless-stopped
+    ports:
+      - "${PH_DRIVE_BIND_IP:?Set the private Tailscale IP}:8083:80"
+    security_opt:
+      - no-new-privileges:true
